@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome Family - Grand Family Tree</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+  body{overflow-x:hidden;background:#0a001a;color:white;min-height:100vh}
+  .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(120deg,#0a001a,#2a005a,#6a00ff,#ff00a8,#ffb800,#0a001a);background-size:400% 400%;animation:moveBg 12s ease infinite}
+  @keyframes moveBg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  .star{position:absolute;background:white;border-radius:50%;animation:float 6s ease-in-out infinite;opacity:.8}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+  .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:orbMove 10s ease-in-out infinite}
+  @keyframes orbMove{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,-60px) scale(1.2)}}
+  #welcome{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+  #welcome h1{font-size:clamp(48px,10vw,96px);line-height:1;background:linear-gradient(90deg,#fff,#ffd700,#ff5ea8,#7affff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:glow 2s ease-in-out infinite}
+  @keyframes glow{0%,100%{filter:drop-shadow(0 0 10px gold)}50%{filter:drop-shadow(0 0 30px #ff00a8)}}
+  #welcome p{font-size:20px;margin:14px 0 28px}
+  .enter-btn{padding:18px 55px;font-size:22px;font-weight:800;border:none;border-radius:999px;cursor:pointer;background:linear-gradient(90deg,#ffd700,#ff00a8,#7a00ff);color:white;box-shadow:0 10px 40px rgba(255,0,168,.6)}
+  #treePage{display:none;padding:18px 14px 140px;max-width:1100px;margin:0 auto}
+  .top-title{text-align:center;padding:16px;border-radius:20px;margin:10px 0 18px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25)}
+  .top-title h2{font-size:clamp(24px,6vw,42px)}
+  .top-title span{color:#ffd700}
+  .tree{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .level{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:100%}
+  .person{min-width:160px;max-width:210px;flex:1;text-align:center;padding:16px 12px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));border:2px solid rgba(255,215,0,.7);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop .5s ease}
+  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .person .emoji{font-size:38px}.person .name{font-size:19px;font-weight:800;margin-top:6px}.person .role{font-size:13px;color:#ffd700;font-weight:700}.person .extra{font-size:12px;opacity:.85;margin-top:4px}
+  .person.grandma{border-color:#ff5ea8;background:linear-gradient(180deg,#ff5ea8,#7a00ff)}
+  .person.great-grandma{border-color:#ffd700;background:linear-gradient(180deg,#ffb800,#ff00a8)}
+  .line{width:2px;height:22px;background:linear-gradient(#ffd700,transparent);margin:-4px auto}
+  .arrow{text-align:center;font-size:22px}
+
+  /* ===== SHARE LINK BOX - BOTTOM OF PAGE ===== */
+  #shareBox{display:none;margin:22px 0;padding:18px;border-radius:20px;background:rgba(0,0,0,.45);border:2px solid #ffd700;text-align:center;backdrop-filter:blur(10px)}
+  #shareBox h3{color:#ffd700;margin-bottom:8px}
+  #shareBox p{font-size:14px;opacity:.9;margin-bottom:12px}
+  #shareLink{width:100%;padding:12px;border-radius:12px;border:1px solid #555;background:#111;color:#7affff;font-size:13px;text-align:center}
+  .share-btns{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .share-btns button{padding:12px 20px;border:none;border-radius:999px;font-weight:800;cursor:pointer;color:white}
+  .copyBtn{background:linear-gradient(90deg,#ffd700,#ff00a8)}
+  .waBtn{background:#25D366}
+
+  /* ===== GRAND BOT POP UP - COMES FROM BOT, NOT WEBSITE ===== */
+  #botPopup{display:none;position:fixed;right:14px;bottom:14px;left:14px;max-width:440px;margin-left:auto;z-index:999;background:#0f0f1a;border-radius:26px;overflow:hidden;box-shadow:0 25px 70px rgba(0,0,0,.7),0 0 0 2px #ffd700;animation:botIn .5s ease}
+  @keyframes botIn{from{transform:translateY(90px) scale(.95);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+  .bot-head{background:linear-gradient(90deg,#7a00ff,#ff00a8,#ffb800);padding:14px;display:flex;gap:10px;align-items:center}
+  .bot-head .avatar{width:52px;height:52px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+  .bot-body{padding:16px}
+  .bot-msg{background:#1e1e2e;border-radius:18px 18px 18px 4px;padding:13px 14px;font-size:15px;line-height:1.6;border:1px solid rgba(255,255,255,.1)}
+  .bot-msg b{color:#ffd700}
+  .bot-input{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .bot-input input,.bot-input select{width:100%;padding:13px;border-radius:12px;border:1px solid #444;background:#1a1a2e;color:white;outline:none;font-size:16px}
+  .bot-input button{padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#ffd700,#ff00a8);color:white;font-weight:800;cursor:pointer;font-size:16px}
+  .bot-typing{font-size:12px;opacity:.6;margin-top:8px}
+  .bot-badge{display:inline-block;background:#ffd700;color:#000;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+
+<div id="welcome">
+  <div style="font-size:60px">👑🌳✨</div>
+  <h1>Welcome<br>Family</h1>
+  <p id="welcomeText">Enter and Welcome Family ❤️ — Your Grand Family Tree Awaits</p>
+  <button class="enter-btn" onclick="enterSite()">✨ ENTER ✨</button>
+  <div style="margin-top:16px;font-size:15px;opacity:.8">Tap ENTER to see the Grand Family Tree 🌳</div>
+</div>
+
+<div id="treePage">
+  <div class="top-title" id="topTitle">
+    <h2>🌳 Grand Family Tree 🌳</h2>
+    <p id="familyNameTop">Welcome Family — Add your name to grow the tree</p>
+  </div>
+  <div class="tree" id="tree"></div>
+
+  <!-- SHAREABLE LINK GENERATED BY BOT AFTER FAMILY NAME IS CREATED -->
+  <div id="shareBox">
+    <h3>🔗 Your Family Invite Link — Share It! ❤️</h3>
+    <p id="shareDesc">Anyone with this link can join your family tree!</p>
+    <input id="shareLink" readonly onclick="this.select()">
+    <div class="share-btns">
+      <button class="copyBtn" onclick="copyLink()">📋 Copy Link</button>
+      <button class="waBtn" onclick="shareWhatsApp()">💬 Share on WhatsApp</button>
+    </div>
+    <p style="margin-top:10px;font-size:12px">Share this link — when they open it, the Bot will invite them to join. They can also share it again! ✨</p>
+  </div>
+</div>
+
+<!-- GRAND BOT POP UP -->
+<div id="botPopup">
+  <div class="bot-head">
+    <div class="avatar">🤖</div>
+    <div><div style="font-weight:800">Grand Family Bot ✨</div><div style="font-size:12px;opacity:.9">● Online • Invited by Bot, Not Website</div></div>
+    <div style="margin-left:auto;font-size:26px;cursor:pointer" onclick="closeBot()">×</div>
+  </div>
+  <div class="bot-body">
+    <div><span class="bot-badge">🤖 BOT MESSAGE</span></div>
+    <div class="bot-msg" id="botMsg"></div>
+    <div class="bot-input" id="botInputs"></div>
+    <div class="bot-typing" id="botTyping"></div>
+  </div>
+</div>
+
+<script>
+  const bg=document.getElementById('bg');
+  for(let i=0;i<40;i++){let s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.width=s.style.height=(Math.random()*4+2)+'px';s.style.animationDelay=(Math.random()*5)+'s';bg.appendChild(s);}
+  ['#ff00a8','#ffd700','#7affff'].forEach((c,i)=>{let o=document.createElement('div');o.className='orb';o.style.background=c;o.style.width='220px';o.style.height='220px';o.style.left=(i*30)+'%';o.style.top=(i*20)+'%';bg.appendChild(o);});
+
+  // Read invite link params: ?family=XXX&inviter=Margret
+  const params = new URLSearchParams(window.location.search);
+  const inviteFamily = params.get('family');
+  const inviteBy = params.get('inviter');
+
+  // RULES
+  function getRoleForName(raw){
+    let n=raw.trim().toLowerCase();
+    if(n==='margret'||n==='margaret'||n==='maggie') return {role:'Grandma • Ancestor 👵',emoji:'👵',cls:'grandma',level:'Ancestor',isAncestor:true};
+    if(n==='mumbai') return {role:'Great Grandma 👵✨',emoji:'👵',cls:'great-grandma',level:'Great Grandma',isAncestor:true};
+    if(n==='temz heart'||n==='temz'||n==='heart') return {role:'Grandpa 👴',emoji:'👴',cls:'grandma',level:'Ancestor',isAncestor:true};
+    if(n==='micheal'||n==='michael') return {role:'Grandpa • Ancestor 👴',emoji:'👴',cls:'grandma',level:'Ancestor',isAncestor:true};
+    if(n==='mum'||n==='mom'||n==='mummy') return {role:'Family Member 🌟',emoji:'🌟',cls:'',level:'Family',isAncestor:false};
+    if(n==='grace') return {role:'Family Member 🌟',emoji:'🌟',cls:'',level:'Family',isAncestor:false};
+    return {role:'Family Member 🌟',emoji:'🌟',cls:'',level:'Family',isAncestor:false};
+  }
+  function emojiForPosition(pos){
+    if(pos.includes('Grandma')) return '👵'; if(pos.includes('Grandpa')) return '👴'; if(pos.includes('Mum')||pos.includes('Mother')||pos.includes('Auntie')||pos.includes('Sister')||pos.includes('Daughter')) return '👩'; if(pos.includes('Dad')||pos.includes('Father')||pos.includes('Uncle')||pos.includes('Brother')||pos.includes('Son')) return '👨'; return '🌟';
+  }
+
+  let members=JSON.parse(localStorage.getItem('grandFamilyMembers')||'[]');
+  let familyName=localStorage.getItem('grandFamilyName')|| (inviteFamily ? decodeURIComponent(inviteFamily) : '');
+  let botStep='askName';
+  let lastAncestorName=localStorage.getItem('lastAncestorName')||'';
+
+  function enterSite(){
+    document.getElementById('welcome').style.display='none';
+    document.getElementById('treePage').style.display='block';
+    renderTree();
+    // If opened via INVITE LINK -> Bot says You Were Invited
+    if(inviteFamily){
+      setTimeout(()=>{
+        botStep='invited';
+        showBotInvited();
+      },3000);
+    } else if(!familyName && botStep==='askName'){
+      setTimeout(()=>{ showBotNormal("Hello Family! ❤️ Welcome to the Grand Family Tree 🌳<br><br>Please <b>Enter Family Name (Only name)</b> 👇", 'askName'); },3000);
+    } else if(familyName){
+      showShareBox();
+    }
+  }
+
+  function showBotNormal(msg, step){
+    botStep=step;
+    document.getElementById('botMsg').innerHTML=msg;
+    document.getElementById('botInputs').innerHTML=`<input id="botInput" placeholder="Type name only... e.g. Margret"><button onclick="submitBot()">Send ➤</button>`;
+    document.getElementById('botPopup').style.display='block';
+    document.getElementById('botTyping').innerText='Grand Family Bot is typing...';
+    setTimeout(()=>document.getElementById('botTyping').innerText='',1500);
+  }
+
+  // ===== INVITED FLOW - BOT POP UP =====
+  function showBotInvited(){
+    botStep='invited';
+    let inviterText = inviteBy ? `by <b>${decodeURIComponent(inviteBy)}</b>` : `by your family`;
+    document.getElementById('botMsg').innerHTML=`🎉 <b>You were Invited (Called) to the Family!</b> ❤️<br><br>You were invited ${inviterText} to join <b>${decodeURIComponent(inviteFamily)} Family</b> 👑🌳<br><br>Please <b>Enter Your Name</b> and <b>Your Family Position</b> — how they address you in the family 👇<br><br><span style="font-size:12px;opacity:.8">Example: If they call you Mum, choose Mum. If they call you Grandpa, choose Grandpa.</span>`;
+    document.getElementById('botInputs').innerHTML=`
+      <input id="inviteName" placeholder="Your Name Only... e.g. John">
+      <select id="invitePosition">
+        <option value="">-- Choose Your Family Position --</option>
+        <option>Grandma 👵</option>
+        <option>Grandpa 👴</option>
+        <option>Great Grandma 👵✨</option>
+        <option>Great Grandpa 👴✨</option>
+        <option>Mum ❤️</option>
+        <option>Dad ❤️</option>
+        <option>Mother</option>
+        <option>Father</option>
+        <option>Brother</option>
+        <option>Sister</option>
+        <option>Uncle</option>
+        <option>Auntie</option>
+        <option>Cousin</option>
+        <option>Son</option>
+        <option>Daughter</option>
+        <option>Grandson</option>
+        <option>Granddaughter</option>
+        <option>Wife</option>
+        <option>Husband</option>
+        <option>Family Member 🌟</option>
+      </select>
+      <button onclick="submitInvited()">Join Family Tree 🌳</button>
+    `;
+    document.getElementById('botPopup').style.display='block';
+  }
+
+  function submitInvited(){
+    let name=document.getElementById('inviteName').value.trim();
+    let pos=document.getElementById('invitePosition').value;
+    if(!name){ alert('Please enter your name'); return; }
+    if(!pos){ alert('Please choose your family position'); return; }
+    // Special rule still applies: Temz Heart = Grandpa Only
+    let lower=name.toLowerCase();
+    if(lower==='temz heart'||lower==='temz') pos='Grandpa 👴';
+    let displayName=name.charAt(0).toUpperCase()+name.slice(1);
+    familyName = decodeURIComponent(inviteFamily);
+    localStorage.setItem('grandFamilyName', familyName);
+    // Add to tree with how they address them
+    members.push({name:displayName, role: pos + ' • Called as ' + pos, emoji: emojiForPosition(pos), cls: pos.includes('Grandma')||pos.includes('Grandpa')?'grandma':'', level: pos.includes('Grand')?'Ancestor':'Family'});
+    localStorage.setItem('grandFamilyMembers', JSON.stringify(members));
+    closeBot();
+    renderTree();
+    showShareBox();
+    setTimeout(()=>{ alert(`Welcome ${displayName} — ${pos}! ❤️\nYou are now on the ${familyName} Family Tree 🌳\nYou can also share the link!`); },400);
+  }
+
+  function closeBot(){ document.getElementById('botPopup').style.display='none'; }
+
+  function renderTree(){
+    const tree=document.getElementById('tree');
+    if(familyName){
+      document.getElementById('familyNameTop').innerHTML=`<span>${familyName}</span> — Display of Family Tree 🌳`;
+      document.getElementById('topTitle').querySelector('h2').innerHTML=`👑 ${familyName} 👑<br>🌳 Grand Family Tree 🌳`;
+      showShareBox();
+    }
+    if(members.length===0){ tree.innerHTML=`<div style="text-align:center;opacity:.9;padding:20px">🌳 Your Grand Family Tree is empty.<br>Enter a name in the Bot Pop Up to grow it.<br><br>✨ Try: Margret, Mumbai, Temz Heart, Mum, Grace ✨</div>`; return; }
+    let sorted=[...members].sort((a,b)=>{let o={'Ancestor':0,'Great Grandma':1,'Family':5};return (o[a.level]||5)-(o[b.level]||5);});
+    let html=''; let levels={}; sorted.forEach(m=>{if(!levels[m.level])levels[m.level]=[];levels[m.level].push(m);});
+    Object.keys(levels).forEach((lvl,idx)=>{ if(idx>0) html+=`<div class="arrow">⬇️</div><div class="line"></div>`; html+=`<div style="text-align:center;font-weight:800;color:#ffd700;font-size:14px;letter-spacing:1px">${lvl.toUpperCase()} 🌳</div><div class="level">`; levels[lvl].forEach(m=>{ html+=`<div class="person ${m.cls}"><div class="emoji">${m.emoji}</div><div class="name">${m.name}</div><div class="role">${m.role}</div><div class="extra">Family Member • Loved ❤️</div></div>`; }); html+=`</div>`; });
+    tree.innerHTML=html;
+  }
+
+  // ===== GENERATE SHAREABLE LINK - AFTER FAMILY NAME CREATED =====
+  function showShareBox(){
+    if(!familyName) return;
+    let base = window.location.origin + window.location.pathname;
+    let inviter = lastAncestorName || members[0]?.name || 'Family';
+    let link = base + `?family=${encodeURIComponent(familyName)}&inviter=${encodeURIComponent(inviter)}`;
+    document.getElementById('shareBox').style.display='block';
+    document.getElementById('shareDesc').innerHTML=`You are in <b>${familyName} Family</b> 👑 — Invited by <b>${inviter}</b>. Copy & share this link!`;
+    document.getElementById('shareLink').value=link;
+  }
+  function copyLink(){
+    let el=document.getElementById('shareLink'); el.select(); document.execCommand('copy');
+    alert('Link Copied! ❤️ Share it with family!');
+  }
+  function shareWhatsApp(){
+    let link=document.getElementById('shareLink').value;
+    window.open(`https://wa.me/?text=${encodeURIComponent(`🎉 You were Invited to ${familyName} Family! 👑🌳 Join our Grand Family Tree here: ${link}`)}`, '_blank');
+  }
+
+  function submitBot(){
+    let input=document.getElementById('botInput'); let val=input.value.trim(); if(!val) return;
+    if(botStep==='askName'){
+      let info=getRoleForName(val); let displayName=val.charAt(0).toUpperCase()+val.slice(1);
+      members.push({name:displayName,role:info.role,emoji:info.emoji,cls:info.cls,level:info.level});
+      localStorage.setItem('grandFamilyMembers',JSON.stringify(members)); input.value=''; renderTree(); closeBot();
+      if(info.isAncestor){
+        lastAncestorName=displayName; localStorage.setItem('lastAncestorName',lastAncestorName);
+        setTimeout(()=>{ showBotNormal(`Welcome <b>Ancestor / Grandma ${lastAncestorName} 👵</b> ❤️<br><br><b>Ancestor or Grandma ${lastAncestorName}, What's the Family Name?</b> 👑<br>Please type the Family Name only 👇`, 'askFamilyName'); document.getElementById('botInput').placeholder='Type Family Name only...'; },3000);
+      } else {
+        if(!familyName){ setTimeout(()=>{ showBotNormal(`Welcome <b>${displayName}</b> ❤️ You are now on the Grand Family Tree 🌳<br><br><b>What's the Family Name?</b> 👑`, 'askFamilyName'); },3000); }
+      }
+    } else if(botStep==='askFamilyName'){
+      familyName=val.charAt(0).toUpperCase()+val.slice(1); localStorage.setItem('grandFamilyName',familyName); input.value=''; closeBot();
+      setTimeout(()=>{ renderTree(); showShareBox(); alert(`Welcome to ${familyName} Family! ❤️ 🌳\nYour invite link is now at the bottom of the page — Copy & Share it!`); botStep='askName'; },400);
+    }
+  }
+
+  window.onload=()=>{
+    // If opened via invite link, change welcome text
+    if(inviteFamily){
+      document.getElementById('welcomeText').innerHTML=`🎉 <b>You were Invited to ${decodeURIComponent(inviteFamily)} Family!</b> ❤️<br>Tap ENTER — The Bot will ask for your name & position`;
+      document.getElementById('welcome').style.display='flex';
+    } else if(familyName||members.length>0){
+      document.getElementById('welcome').style.display='none'; document.getElementById('treePage').style.display='block'; renderTree();
+    }
+  };
+</script>
+</body>
+</html>
