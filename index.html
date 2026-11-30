@@ -13,13 +13,15 @@
   #welcome h1{font-size:clamp(48px,10vw,96px);line-height:1;background:linear-gradient(90deg,#fff,#ffd700,#ff5ea8,#7affff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
   #welcome p{font-size:20px;margin:14px 0 28px}
   .enter-btn{padding:18px 55px;font-size:22px;font-weight:800;border:none;border-radius:999px;cursor:pointer;background:linear-gradient(90deg,#ffd700,#ff00a8,#7a00ff);color:white}
-  #treePage{display:none;padding:18px 10px 20px;max-width:1000px;margin:0 auto;text-align:center}
+  #treePage{display:none;padding:0;max-width:100%;margin:0;text-align:center}
+  .top-title{padding:18px 10px 0}
   .top-title h2{font-size:clamp(30px,7vw,48px)}
-  .family-name-big{font-size:clamp(26px,6vw,38px);font-weight:800;margin:8px 0 4px;color:#ffd700}
-  /* ===== REAL TREE DASHBOARD - REPLACES EVERYTHING ===== */
-  .tree-dashboard{position:relative;width:100%;max-width:820px;margin:0 auto;background:#f5f5f0;border-radius:20px;overflow:hidden;box-shadow:0 15px 40px rgba(0,0,0,.5)}
-  .tree-dashboard img.tree-bg{width:100%;display:block}
-  /* Member Tag ON the tree - like screenshot plaques */
+  .family-name-big{font-size:clamp(26px,6vw,38px);font-weight:800;margin:8px 0 10px;color:#ffd700;min-height:10px;padding:0 10px}
+  /* ===== TREE COVERS WHOLE DASHBOARD / WHOLE PAGE ===== */
+  .tree-dashboard{position:relative;width:100%;height:100vh;min-height:100vh;margin:0;background:#f5f5f0;overflow:hidden;box-shadow:none;border-radius:0}
+  .tree-dashboard img.tree-bg{width:100%;height:100%;object-fit:cover;display:block;background:#f5f5f0}
+  /* BELOW THE TREE - SHOWS WHEN YOU SCROLL */
+  .below-tree{padding:20px 14px 30px;max-width:900px;margin:0 auto}
   .member-tag{position:absolute;transform:translate(-50%,-50%);z-index:10;text-align:center;width:92px}
   .member-tag .tag-photo{width:54px;height:54px;border-radius:50%;border:3px solid #ffd700;background:white;color:#111;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;margin:0 auto;box-shadow:0 0 12px rgba(0,0,0,.4);cursor:pointer}
   .member-tag .tag-photo img{width:100%;height:100%;object-fit:cover}
@@ -36,7 +38,7 @@
   .share-btns button{padding:12px 20px;border:none;border-radius:999px;font-weight:800;cursor:pointer;color:white}
   .copyBtn{background:linear-gradient(90deg,#ffd700,#ff00a8)} .waBtn{background:#25D366}
   .powered{text-align:center;margin:22px 0 10px;padding:12px;font-size:15px} .powered b{color:#ffd700}
-  .sound-btn{position:fixed;top:14px;right:14px;z-index:1000;background:rgba(0,0,0,.6);border:2px solid #ffd700;color:white;padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:800;font-size:13px}
+  .sound-btn{display:none !important}
   #botPopup{display:none;position:fixed;right:14px;bottom:14px;left:14px;max-width:440px;margin-left:auto;z-index:999;background:#0f0f1a;border-radius:26px;overflow:hidden;box-shadow:0 25px 70px rgba(0,0,0,.7),0 0 0 2px #ffd700;max-height:88vh;overflow-y:auto}
   .bot-head{background:linear-gradient(90deg,#7a00ff,#ff00a8,#ffb800);padding:14px;display:flex;gap:10px;align-items:center}
   .bot-head .avatar{width:52px;height:52px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;font-size:28px}
@@ -48,19 +50,29 @@
 </head>
 <body>
 <div class="bg"></div>
-<button class="sound-btn" id="soundBtn" onclick="toggleSound()">🎵 Sound: OFF</button>
+<audio id="familyMusic" src="https://cdn.pixabay.com/audio/2025/06/12/audio_0ea789b238.mp3" loop preload="auto" playsinline></audio>
+<button class="sound-btn" id="soundBtn">Sound</button>
+
 <div id="welcome"><div style="font-size:60px">👑🌳✨</div><h1>Welcome<br>Family</h1><p id="welcomeText">Enter and Welcome Family ❤️ — Your Family Tree Awaits</p><button class="enter-btn" onclick="enterSite()">✨ ENTER ✨</button></div>
+
 <div id="treePage">
   <div class="top-title"><h2>🌳 The Family Tree 🌳</h2></div>
-  <div class="family-name-big" id="familyNameTop">Welcome Family ❤️</div>
-  <!-- REAL TREE - DASHBOARD REPLACED -->
+  <div class="family-name-big" id="familyNameTop"></div>
+
+  <!-- TREE COVERS WHOLE PAGE -->
   <div class="tree-dashboard">
     <img class="tree-bg" src="tree.jpg" alt="Family Tree">
     <div id="membersOnTree"></div>
   </div>
-  <div id="shareBox"><h3>🔗 Your Family Invite Link — Share It! ❤️</h3><p id="shareDesc"></p><input id="shareLink" readonly onclick="this.select()"><div class="share-btns"><button class="copyBtn" onclick="copyLink()">📋 Copy Link</button><button class="waBtn" onclick="shareWhatsApp()">💬 Share on WhatsApp</button></div></div>
-  <div class="powered">Powered By: <b>Dominic Mastiria.</b> 👑</div>
+
+  <!-- SCROLL DOWN TO SEE THIS -->
+  <div class="below-tree">
+    <div style="font-size:28px;margin:10px 0">⬇️ Scroll Up / Down ⬇️</div>
+    <div id="shareBox"><h3>🔗 Your Family Invite Link — Share It! ❤️</h3><p id="shareDesc"></p><input id="shareLink" readonly onclick="this.select()"><div class="share-btns"><button class="copyBtn" onclick="copyLink()">📋 Copy Link</button><button class="waBtn" onclick="shareWhatsApp()">💬 Share on WhatsApp</button></div></div>
+    <div class="powered">Powered By: <b>Dominic Mastiria.</b> 👑</div>
+  </div>
 </div>
+
 <div id="botPopup"><div class="bot-head"><div class="avatar">👪</div><div><div style="font-weight:800">Family Butler 👪 AI</div><div style="font-size:12px;opacity:.9">● Online</div></div><div style="margin-left:auto;font-size:26px;cursor:pointer" onclick="closeBot()">×</div></div><div class="bot-body"><div class="bot-msg" id="botMsg"></div><div class="bot-input" id="botInputs"></div></div></div>
 <input type="file" id="fileInput" accept="image/*" onchange="previewPhoto(event)">
 <script>
@@ -71,45 +83,28 @@
   let members=JSON.parse(localStorage.getItem('grandFamilyMembers')||'[]');
   let familyName=localStorage.getItem('grandFamilyName')|| (inviteFamily?decodeURIComponent(inviteFamily):'');
   let botStep=''; let lastAncestorName=localStorage.getItem('lastAncestorName')||'';
-  // SOUND LOOP
-  let audioCtx=null, soundOn=false;
-  function toggleSound(){ if(!soundOn){ startSound(); document.getElementById('soundBtn').innerText='🎵 Sound: ON • Tap to Mute'; } else { stopSound(); document.getElementById('soundBtn').innerText='🎵 Sound: OFF'; } }
-  function startSound(){ soundOn=true; audioCtx=new (window.AudioContext||window.webkitAudioContext)(); let chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]]; let idx=0; function playChord(){ if(!soundOn) return; let notes=chords[idx%chords.length]; idx++; notes.forEach(f=>{ let o=audioCtx.createOscillator(); o.type='sine'; o.frequency.value=f; let g=audioCtx.createGain(); g.gain.setValueAtTime(0,audioCtx.currentTime); g.gain.linearRampToValueAtTime(0.04,audioCtx.currentTime+1.2); g.gain.linearRampToValueAtTime(0,audioCtx.currentTime+4); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+4); }); setTimeout(playChord,3500); } playChord(); }
-  function stopSound(){ soundOn=false; if(audioCtx){ audioCtx.close(); audioCtx=null; } }
-
-  function enterSite(){ document.getElementById('welcome').style.display='none'; document.getElementById('treePage').style.display='block'; renderTree(); if(!soundOn) toggleSound(); if(inviteFamily){ setTimeout(showBotInvited,1200); } else if(!familyName){ setTimeout(showAskFamilyName,1200); } else if(members.length===0){ setTimeout(showAskFamilyName,1200); } }
-
-  // FIXED ORDER: Family Name FIRST, then Your Name (Creator)
-  function showAskFamilyName(){ botStep='askFamilyName'; tempPhoto=''; document.getElementById('botMsg').innerHTML=`Hello! ❤️ Welcome to <b>The Family Tree</b> 🌳<br><br>Want to create your own Family?<br><br>Please <b>Enter Family Name FIRST</b> 👑<br><span style="font-size:13px;opacity:.8">Example: The Powders</span> 👇`; document.getElementById('botInputs').innerHTML=`<input id="botInput" placeholder="Family Name only... e.g. The Powders"><button onclick="submitBot()">Send ➤</button>`; document.getElementById('botPopup').style.display='block'; }
-  function showAskCreatorName(){ botStep='askCreatorName'; tempPhoto=''; document.getElementById('botMsg').innerHTML=`Great! Your Family is <b>${tempFamilyName}</b> 👑<br><br>Now, <b>What is YOUR Name?</b> 👇<br>You will be the <b>Founder</b> of this family.`; document.getElementById('botInputs').innerHTML=`<input id="botInput" placeholder="Your Name only... e.g. Dominic"><div class="photo-upload" onclick="document.getElementById('fileInput').click()"><img id="photoPreview"><span>📸 Tap to Add Your Profile Picture</span></div><button onclick="submitBot()">Create My Family 🌳</button>`; document.getElementById('botPopup').style.display='block'; }
+  const music=document.getElementById('familyMusic');
+  music.loop=true; music.volume=0.6;
+  music.addEventListener('timeupdate',()=>{ if(music.duration && music.currentTime > music.duration - 0.3){ music.currentTime=0; } });
+  function playMusic(){ music.play().catch(()=>{}); }
+  document.addEventListener('click', playMusic);
+  document.addEventListener('touchstart', playMusic);
+  function enterSite(){ playMusic(); document.getElementById('welcome').style.display='none'; document.getElementById('treePage').style.display='block'; renderTree(); if(inviteFamily){ setTimeout(showBotInvited,1200); } else if(!familyName){ setTimeout(showAskFamilyName,1200); } else if(members.length===0){ setTimeout(showAskFamilyName,1200); } }
+  function showAskFamilyName(){ botStep='askFamilyName'; tempPhoto=''; document.getElementById('botMsg').innerHTML=`Hello! ❤️ Welcome to <b>The Family Tree</b> 🌳<br><br>Want to create your own Family?<br><br>Please <b>Enter Family Name FIRST</b> 👑 👇`; document.getElementById('botInputs').innerHTML=`<input id="botInput" placeholder="Family Name only..."><button onclick="submitBot()">Send ➤</button>`; document.getElementById('botPopup').style.display='block'; }
+  function showAskCreatorName(){ botStep='askCreatorName'; tempPhoto=''; document.getElementById('botMsg').innerHTML=`Great! Your Family is <b>${tempFamilyName}</b> 👑<br><br>Now, <b>What is YOUR Name?</b> 👇<br>You will be the <b>Founder</b> of this family.`; document.getElementById('botInputs').innerHTML=`<input id="botInput" placeholder="Your Name only..."><div class="photo-upload" onclick="document.getElementById('fileInput').click()"><img id="photoPreview"><span>📸 Tap to Add Your Profile Picture</span></div><button onclick="submitBot()">Create My Family 🌳</button>`; document.getElementById('botPopup').style.display='block'; }
   function showBotInvited(){ botStep='invited'; tempPhoto=''; let inviterText=inviteBy?`by <b>${decodeURIComponent(inviteBy)}</b>`:`by your family`; document.getElementById('botMsg').innerHTML=`🎉 <b>You were Invited to the Family!</b> ❤️<br><br>You were invited ${inviterText} to join <b>${decodeURIComponent(inviteFamily)} Family</b> 👑🌳<br><br>Please <b>Enter Your Name</b>, <b>Your Family Position</b> and <b>Your Profile Picture</b> 👇`; document.getElementById('botInputs').innerHTML=`<input id="inviteName" placeholder="Your Name Only..."><select id="invitePosition"><option value="">-- Choose Your Family Position --</option><option>Grandma 👵</option><option>Grandpa 👴</option><option>Great Grandma 👵✨</option><option>Great Grandpa 👴✨</option><option>Mum ❤️</option><option>Dad ❤️</option><option>Mother</option><option>Father</option><option>Brother</option><option>Sister</option><option>Uncle</option><option>Auntie</option><option>Cousin</option><option>Son</option><option>Daughter</option><option>Grandson</option><option>Granddaughter</option><option>Wife</option><option>Husband</option><option>Family Member 🌟</option></select><div class="photo-upload" onclick="document.getElementById('fileInput').click()"><img id="photoPreview"><span>📸 Tap to Add Your Profile Picture</span></div><button onclick="submitInvited()">Join Family Tree 🌳</button>`; document.getElementById('botPopup').style.display='block'; }
   function previewPhoto(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(ev){ tempPhoto=ev.target.result; let img=document.getElementById('photoPreview'); if(img){ img.src=tempPhoto; img.style.display='block'; } }; r.readAsDataURL(f); }
   function changePhoto(index){ let input=document.createElement('input'); input.type='file'; input.accept='image/*'; input.onchange=(e)=>{ let file=e.target.files[0]; let r=new FileReader(); r.onload=(ev)=>{ members[index].photo=ev.target.result; localStorage.setItem('grandFamilyMembers',JSON.stringify(members)); renderTree(); }; r.readAsDataURL(file); }; input.click(); }
   function submitInvited(){ let name=document.getElementById('inviteName').value.trim(); let pos=document.getElementById('invitePosition').value; if(!name){ alert('Please enter your name'); return; } if(!pos){ alert('Please choose your family position'); return; } let displayName=name.charAt(0).toUpperCase()+name.slice(1); familyName=decodeURIComponent(inviteFamily); localStorage.setItem('grandFamilyName',familyName); members.push({name:displayName, role:pos, emoji:emojiForPosition(pos), photo:tempPhoto, isFounder:false}); localStorage.setItem('grandFamilyMembers',JSON.stringify(members)); closeBot(); renderTree(); showShareBox(); }
   function closeBot(){ document.getElementById('botPopup').style.display='none'; }
-
-  // Positions matching screenshot plaques: Founder top-center, then rows
-  const positions=[
-    {left:'50%',top:'24%'}, // 1 Founder - Top Center
-    {left:'28%',top:'28%'},{left:'72%',top:'28%'},
-    {left:'18%',top:'40%'},{left:'38%',top:'40%'},{left:'62%',top:'40%'},{left:'82%',top:'40%'},
-    {left:'14%',top:'54%'},{left:'32%',top:'54%'},{left:'50%',top:'54%'},{left:'68%',top:'54%'},{left:'86%',top:'54%'},
-    {left:'22%',top:'68%'},{left:'42%',top:'68%'},{left:'60%',top:'68%'},{left:'78%',top:'68%'},
-    {left:'18%',top:'82%'},{left:'36%',top:'82%'},{left:'64%',top:'82%'},{left:'82%',top:'82%'},
-  ];
+  const positions=[ {left:'50%',top:'24%'}, {left:'28%',top:'28%'},{left:'72%',top:'28%'}, {left:'18%',top:'40%'},{left:'38%',top:'40%'},{left:'62%',top:'40%'},{left:'82%',top:'40%'}, {left:'14%',top:'54%'},{left:'32%',top:'54%'},{left:'50%',top:'54%'},{left:'68%',top:'54%'},{left:'86%',top:'54%'}, {left:'22%',top:'68%'},{left:'42%',top:'68%'},{left:'60%',top:'68%'},{left:'78%',top:'68%'}, {left:'18%',top:'82%'},{left:'36%',top:'82%'},{left:'64%',top:'82%'},{left:'82%',top:'82%'}, ];
   function renderTree(){
-    if(familyName){ document.getElementById('familyNameTop').innerHTML=`<span>${familyName}</span> Family ❤️`; showShareBox(); }
+    if(familyName){ document.getElementById('familyNameTop').innerHTML=`<span>${familyName}</span> Family ❤️`; showShareBox(); } else { document.getElementById('familyNameTop').innerHTML=''; }
     let container=document.getElementById('membersOnTree');
     if(members.length===0){ container.innerHTML=''; return; }
     let sorted=[...members].map((m,i)=>({...m,_idx:i})).sort((a,b)=>(b.isFounder?1:0)-(a.isFounder?1:0));
     let html='';
-    sorted.forEach((m,idx)=>{
-      let pos=positions[idx]||positions[positions.length-1];
-      let face=m.photo?`<img src="${m.photo}">`:m.emoji;
-      let roleText=m.isFounder?'Founder':m.role;
-      let cls=m.isFounder?'member-tag founder':'member-tag';
-      html+=`<div class="${cls}" style="left:${pos.left};top:${pos.top}" onclick="changePhoto(${m._idx})"><div class="tag-photo">${face}</div><div class="tag-name">${m.name}</div><div class="tag-pos">${roleText}</div></div>`;
-    });
+    sorted.forEach((m,idx)=>{ let pos=positions[idx]||positions[positions.length-1]; let face=m.photo?`<img src="${m.photo}">`:m.emoji; let roleText=m.isFounder?'Founder':m.role; let cls=m.isFounder?'member-tag founder':'member-tag'; html+=`<div class="${cls}" style="left:${pos.left};top:${pos.top}" onclick="changePhoto(${m._idx})"><div class="tag-photo">${face}</div><div class="tag-name">${m.name}</div><div class="tag-pos">${roleText}</div></div>`; });
     container.innerHTML=html;
   }
   function showShareBox(){ if(!familyName) return; let base=window.location.origin+window.location.pathname; let inviter=lastAncestorName||members[0]?.name||'Family'; let link=base+`?family=${encodeURIComponent(familyName)}&inviter=${encodeURIComponent(inviter)}`; document.getElementById('shareBox').style.display='block'; document.getElementById('shareDesc').innerHTML=`You are in <b>${familyName} Family</b> 👑 — Created by Founder <b>${members.find(m=>m.isFounder)?.name||inviter}</b>. Copy & share this link!`; document.getElementById('shareLink').value=link; }
@@ -118,14 +113,7 @@
   function submitBot(){
     let input=document.getElementById('botInput'); let val=input.value.trim(); if(!val) return;
     if(botStep==='askFamilyName'){ tempFamilyName=val; closeBot(); setTimeout(showAskCreatorName,600); }
-    else if(botStep==='askCreatorName'){
-      tempCreatorName=val.charAt(0).toUpperCase()+val.slice(1);
-      familyName=tempFamilyName; localStorage.setItem('grandFamilyName',familyName);
-      members.unshift({name:tempCreatorName, role:'Founder', emoji:'👤', photo:tempPhoto, isFounder:true});
-      lastAncestorName=tempCreatorName; localStorage.setItem('lastAncestorName',lastAncestorName);
-      localStorage.setItem('grandFamilyMembers',JSON.stringify(members));
-      closeBot(); renderTree(); showShareBox();
-    }
+    else if(botStep==='askCreatorName'){ tempCreatorName=val.charAt(0).toUpperCase()+val.slice(1); familyName=tempFamilyName; localStorage.setItem('grandFamilyName',familyName); members.unshift({name:tempCreatorName, role:'Founder', emoji:'👤', photo:tempPhoto, isFounder:true}); lastAncestorName=tempCreatorName; localStorage.setItem('lastAncestorName',lastAncestorName); localStorage.setItem('grandFamilyMembers',JSON.stringify(members)); closeBot(); renderTree(); showShareBox(); }
   }
   window.onload=()=>{ if(inviteFamily){ document.getElementById('welcomeText').innerHTML=`🎉 <b>You were Invited to ${decodeURIComponent(inviteFamily)} Family!</b> ❤️<br>Tap ENTER — The Butler will ask for your name, position & photo`; } else if(familyName||members.length>0){ document.getElementById('welcome').style.display='none'; document.getElementById('treePage').style.display='block'; renderTree(); } };
 </script>
